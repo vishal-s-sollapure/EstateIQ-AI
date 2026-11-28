@@ -4,8 +4,8 @@
 **Target Platform:** [Agensi.io](https://www.agensi.io/) Marketplace / Creator Hub  
 **Build Date:** November 2026  
 **Deterministic Build Epoch:** 2026-11-28 00:00:00 UTC  
-**ZIP SHA-256 Checksum:** `104814cf45e6b4aef777fad767cd6dcbc1ce64e17c90d6b5919d5f05e9989803`  
-**ZIP Package Size:** 222,700 bytes (217.48 KB)  
+**ZIP SHA-256 Checksum:** `a932baf196fb03735f9bd4b457dd79e09b933ca7c4b069bbec8c44f5b311d50d`  
+**ZIP Package Size:** 222,701 bytes (217.48 KB)  
 **Uncompressed Size:** 896,370 bytes (875.36 KB)  
 **Total File Count:** 10  
 
@@ -18,7 +18,7 @@
 | 1 | `estateiq-bengaluru-valuation/LICENSE` | 565 bytes | `04d4b9e7fd38ab28...3e42f692e8e28c09` | Open source MIT licensing terms |
 | 2 | `estateiq-bengaluru-valuation/README.md` | 5,389 bytes | `463bee6e90e4dfb1...6dc38ea6074cfec9` | Technical documentation & developer quickstart guide |
 | 3 | `estateiq-bengaluru-valuation/SKILL.md` | 7,292 bytes | `5cc1ffd82fef5b7e...7671a2a46c8f8726` | Agensi skill manifest, frontmatter, and agent instructions |
-| 4 | `estateiq-bengaluru-valuation/requirements.txt` | 247 bytes | `9251a73288c9684e...2659a279ad204690` | Minimal pinned production runtime dependencies (numpy, scipy, xgboost) |
+| 4 | `estateiq-bengaluru-valuation/requirements.txt` | 247 bytes | `1a9bab95e0da7978...4c8e494cbb5fbf66` | Minimal pinned production runtime dependencies (numpy, scipy, xgboost) |
 | 5 | `estateiq-bengaluru-valuation/models/estateiq_booster.json` | 833,523 bytes | `5461af0cc82f5e50...96707318a3367b4a` | Native XGBoost JSON booster (300 trees, depth 6, zero-pickle) |
 | 6 | `estateiq-bengaluru-valuation/models/preprocessing_metadata.json` | 14,050 bytes | `eb62b306e6251129...a396170138f8bcf7` | Learned medians, feature order, and 234 OHE locality categories |
 | 7 | `estateiq-bengaluru-valuation/references/data_limitations.md` | 4,014 bytes | `40c977fb8f447ad4...2f335b10ed7a90ee` | Dataset provenance (~2016-2018 asking prices) & residual MAE documentation |
@@ -34,14 +34,14 @@
 04d4b9e7fd38ab2826292dd753ede599be5b5b358103894a3e42f692e8e28c09  estateiq-bengaluru-valuation/LICENSE
 463bee6e90e4dfb11e50b8973626bc1b13f786d86091d7e76dc38ea6074cfec9  estateiq-bengaluru-valuation/README.md
 5cc1ffd82fef5b7ea637becb69c4350f77034c2c5cf202b67671a2a46c8f8726  estateiq-bengaluru-valuation/SKILL.md
-9251a73288c9684eb7d03317e4f5bcbe40f00b655746e4ac2659a279ad204690  estateiq-bengaluru-valuation/requirements.txt
+1a9bab95e0da797855394978ddbda2ac8917447b2a18cd044c8e494cbb5fbf66  estateiq-bengaluru-valuation/requirements.txt
 5461af0cc82f5e50c493eec3de3f1442f5035f2c5defb32e96707318a3367b4a  estateiq-bengaluru-valuation/models/estateiq_booster.json
 eb62b306e6251129f2a4257270ee88624356064ba88c21cca396170138f8bcf7  estateiq-bengaluru-valuation/models/preprocessing_metadata.json
 40c977fb8f447ad417a3afe8d2c2446eb0ef03fedb7ae4a62f335b10ed7a90ee  estateiq-bengaluru-valuation/references/data_limitations.md
 53e52a5d69d4c8c61735f374621a5ed7ccc6ce913b8dbbbb4ad2a20d5c343caf  estateiq-bengaluru-valuation/references/localities.json
 947993332b949914db5772816034e794f3140eafd6ebcd93170ca80fbf31b6a8  estateiq-bengaluru-valuation/scripts/estimate_property_value.py
 e984aa89d9be4ec5812d25b08e4e1b7f424c1d0b6c5fcdefc90eab23550773c2  estateiq-bengaluru-valuation/tests/test_standalone_inference.py
-104814cf45e6b4aef777fad767cd6dcbc1ce64e17c90d6b5919d5f05e9989803  estateiq-bengaluru-valuation-v1.0.0.zip
+a932baf196fb03735f9bd4b457dd79e09b933ca7c4b069bbec8c44f5b311d50d  estateiq-bengaluru-valuation-v1.0.0.zip
 ```
 
 ---

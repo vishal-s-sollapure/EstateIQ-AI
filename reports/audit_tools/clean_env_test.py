@@ -66,14 +66,17 @@ if res.returncode != 0:
 
 # Step D: Verify absent libraries in clean venv
 print("\n--- STEP D: Verifying Absence of Unwanted Libraries in Clean Environment ---")
-check_cmd = [
-    str(venv_python), "-c",
-    "import sys; "
-    "for mod in ['joblib', 'sklearn', 'pandas', 'streamlit']: "
-    "  try: __import__(mod); print(f'FAIL: {mod} is installed!')\n"
-    "  except ImportError: print(f'PASS: {mod} is NOT installed.')"
-]
-subprocess.run(check_cmd, check=True)
+check_code = """
+import sys
+for mod in ['joblib', 'sklearn', 'pandas', 'streamlit']:
+    try:
+        __import__(mod)
+        print(f'FAIL: {mod} is installed!')
+        sys.exit(1)
+    except ImportError:
+        print(f'PASS: {mod} is NOT installed.')
+"""
+subprocess.run([str(venv_python), "-c", check_code], check=True)
 
 # Step E: Execute representative test cases
 print("\n--- STEP E: Executing 6 Representative Test Cases via Clean Venv CLI ---")
