@@ -50,5 +50,5 @@ a932baf196fb03735f9bd4b457dd79e09b933ca7c4b069bbec8c44f5b311d50d  estateiq-benga
 
 - **Single Root Folder:** Confirmed (`estateiq-bengaluru-valuation/`). Zero double-nesting.
 - **Serialization Format:** 100% Native XGBoost JSON. Zero Python pickle (`.joblib` or `.pkl`) binaries.
-- **Production Dependencies:** Exactly 3 pinned packages (`numpy==1.26.4`, `scipy==1.13.1`, `xgboost==1.7.6`).
+- **Production Dependencies:** Exactly 3 pinned packages (`numpy==1.26.4`, `scipy==1.13.1`, `xgboost==3.4.1`).
 - **Network Requirements:** Zero runtime network calls. 100% offline local inference.
