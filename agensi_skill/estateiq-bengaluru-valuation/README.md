@@ -3,8 +3,8 @@
 
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Engine: XGBoost](https://img.shields.io/badge/Model-XGBoost_LogTarget-orange.svg)](models/estateiq_booster.json)
-[![Tests: 16/16 Passing](https://img.shields.io/badge/Tests-16%2F16_Passing-brightgreen.svg)](tests/test_standalone_inference.py)
+[![Engine: Native XGBoost JSON](https://img.shields.io/badge/Engine-Native_XGBoost_JSON-orange.svg)](models/estateiq_booster.json)
+[![Tests: 15/15 Passing](https://img.shields.io/badge/Tests-15%2F15_Passing-brightgreen.svg)](tests/test_standalone_inference.py)
 
 ---
 
@@ -21,52 +21,44 @@ agensi_skill/estateiq-bengaluru-valuation/
 ├── SKILL.md                          # Agensi skill manifest & prompt instructions
 ├── README.md                         # Package documentation & developer guide
 ├── LICENSE                           # Open source MIT license terms
-├── requirements.txt                  # Minimal runtime dependency pins
+├── requirements.txt                  # Minimal production dependencies (numpy, scipy, xgboost)
 ├── scripts/
-│   ├── estimate_property_value.py    # Main valuation CLI & Python interface
-│   └── export_artifacts.py           # Artifact extraction & synchronization utility
+│   ├── estimate_property_value.py    # Main production valuation CLI & Python interface
+│   └── export_artifacts.py           # Developer artifact extraction utility
 ├── models/
 │   ├── estateiq_booster.json         # Native XGBoost JSON booster (zero-pickle, ~833 KB)
-│   ├── preprocessing_metadata.json   # Learned medians, feature order, OHE categories
-│   └── estateiq_advanced_model.joblib# Scikit-Learn pipeline fallback (~693 KB)
+│   └── preprocessing_metadata.json   # Learned medians, feature order, 234 OHE categories (~14 KB)
 ├── references/
 │   ├── localities.json               # 234 recognized Bengaluru localities & area types
 │   └── data_limitations.md           # Dataset provenance & residual error documentation
 └── tests/
-    └── test_standalone_inference.py  # 16-test automated verification suite
+    └── test_standalone_inference.py  # Automated regression verification suite
 ```
 
 ---
 
-## 3. Dual-Engine Architecture
+## 3. Production Architecture (Native XGBoost JSON)
 
-This skill supports two distinct inference backends:
-
-| Feature | Approach B: Native JSON Booster (Default) | Approach A: Scikit-Learn Joblib |
-| :--- | :--- | :--- |
-| **Primary File** | `models/estateiq_booster.json` | `models/estateiq_advanced_model.joblib` |
-| **Security Risk** | **Zero** (Pure JSON; no pickle deserialization) | Standard Pickle binary format |
-| **Dependencies** | `xgboost`, `scipy.sparse`, `numpy` | `scikit-learn`, `joblib`, `xgboost`, `pandas` |
-| **Execution Latency** | **< 20 ms** per query | ~35 ms per query |
-| **Enterprise / Windows** | Immune to Windows Smart App Control DLL blocks | Requires cython module mocks on locked OS |
-| **Parity** | **Exact match** ($\Delta < 0.02$ Lakhs against Joblib) | Canonical training baseline |
+The production skill relies exclusively on **Native XGBoost JSON Booster** inference:
+- **Zero-Pickle Format:** `estateiq_booster.json` is a pure UTF-8 JSON file containing the 300 trained decision trees. It completely eliminates binary pickle deserialization risks.
+- **Pure Metadata Preprocessing:** Learned numerical medians and exact OneHotEncoder categories are stored in `preprocessing_metadata.json` and executed natively without Scikit-Learn.
+- **Minimal Footprint:** Requires only 3 core mathematical packages (`numpy`, `scipy`, `xgboost`). No heavy machine learning frameworks, data frame libraries, or GUI dependencies are required at runtime.
+- **Offline & Cross-Platform:** 100% self-contained local execution with zero network calls, compatible with Windows, Linux, and macOS.
 
 ---
 
 ## 4. Quickstart & Installation
 
-### Local Setup
 ```bash
-# Create virtual environment
+# Create and activate virtual environment
 python -m venv venv
 
-# Activate virtual environment
 # Windows:
 .\venv\Scripts\activate
 # Linux / macOS:
 source venv/bin/activate
 
-# Install minimal pinned dependencies
+# Install minimal production dependencies
 pip install -r requirements.txt
 ```
 
@@ -115,11 +107,10 @@ The test suite requires no external test runners and executes using Python's sta
 python tests/test_standalone_inference.py
 ```
 
-### Verified Test Coverage (16 Tests):
+### Verified Test Coverage:
 - **Sanity Checks (4):** Canonical Hoodi 2BHK (₹74.97L), Whitefield 3BHK (₹1.18 Cr), Electronic City Budget 1BHK, Indira Nagar Luxury Villa.
 - **Robustness (3):** Unseen locality graceful handling ("Mars Colony"), missing balcony median imputation (2.0), single vs double space area type normalization.
 - **Input Rejections (6):** Out-of-bounds area (< 100 or > 50,000 sq.ft.), non-positive BHK, non-positive bathrooms, empty locality string, invalid area classification.
-- **Model Parity (1):** Exact prediction equivalence check across diverse properties between Approach A and Approach B ($\Delta \le 0.02\text{ Lakhs}$).
 - **CLI Invocations (2):** Flag-based execution and JSON-based execution.
 
 ---
@@ -130,3 +121,4 @@ python tests/test_standalone_inference.py
 - **Held-Out Test Set Metrics:** $R^2 = 0.7667$, $\text{MAE} = ₹25.13\text{ Lakhs}$, $\text{RMSE} = ₹59.09\text{ Lakhs}$
 - **Corpus:** 9,001 historical Bengaluru property listings (~2016–2018).
 - **Disclaimer:** Automated statistical valuation only; does not replace on-site physical appraisal or legal verification of Karnataka RERA documents.
+- **Residual MAE Estimates:** Reported error intervals represent empirical historical MAE from test evaluations, reflecting empirical dispersion rather than calibrated 95% confidence intervals.

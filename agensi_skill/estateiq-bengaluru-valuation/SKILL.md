@@ -1,10 +1,10 @@
 ---
 name: estateiq-bengaluru-valuation
 version: 1.0.0
-description: Institutional-grade residential property valuation engine for Bengaluru micro-markets powered by EstateIQ's validated XGBoost model.
+description: Institutional-grade residential property valuation engine for Bengaluru micro-markets powered by EstateIQ's validated native XGBoost model.
 author: EstateIQ AI Team
 license: MIT
-compatibility: Python 3.10+ with xgboost, pandas, numpy, scipy
+compatibility: Python 3.10+ with numpy, scipy, xgboost
 tags:
   - real-estate
   - valuation
@@ -15,7 +15,7 @@ tags:
 
 # EstateIQ AI — Bengaluru Real Estate Valuation Skill
 
-Institutional-grade, self-contained residential property valuation engine for the Bengaluru metropolitan real estate market. Powered by EstateIQ AI's validated machine learning model with zero external server or API requirements.
+Institutional-grade, self-contained residential property valuation engine for the Bengaluru metropolitan real estate market. Powered by EstateIQ AI's validated native XGBoost model with zero external server, API, or network requirements.
 
 ---
 
@@ -26,7 +26,7 @@ Activate this skill whenever a user or agent workflow needs to:
 - Compare property asking prices against statistical micro-market benchmarks.
 - Calculate price per square foot (₹/sq.ft.) for a specific locality and layout configuration.
 - Assess investment opportunities or sanity-check real estate listings in Bengaluru.
-- Determine empirical residual error bounds and market tier classification (Budget, Mid-Market, Upper-Mid, Luxury).
+- Obtain empirical historical residual error bounds and market tier classification (Budget, Mid-Market, Upper-Mid, Luxury).
 
 ### Example Trigger Queries
 - *"Estimate the property value for a 2 BHK, 1,420 sq.ft. flat in Hoodi, Bengaluru."*
@@ -84,10 +84,9 @@ print(result["formatted_price"])  # Output: ₹74.97 Lakhs
 | `total_sqft` | `float` | **Yes** | — | Total built-up floor area in square feet ($100$ to $50,000$). |
 | `bhk` | `int` | **Yes** | — | Number of bedrooms / BHK ($1$ to $20$). |
 | `bath` | `float` | **Yes** | — | Number of bathrooms ($1$ to $20$). |
-| `balcony` | `float` | No | `2.0` | Number of balconies ($0$ to $10$). Automatically imputed to median $2.0$ if omitted. |
+| `balcony` | `float` | No | `2.0` | Number of balconies ($0$ to $10$). Automatically imputed to training median $2.0$ if omitted. |
 | `location` | `string` | **Yes** | — | Locality name in Bengaluru (e.g. `"Whitefield"`, `"Hoodi"`, `"Indira Nagar"`). |
 | `area_type` | `string` | No | `"Super built-up  Area"` | Classification (`"Super built-up  Area"`, `"Built-up  Area"`, `"Plot  Area"`, `"Carpet  Area"`). |
-| `engine` | `string` | No | `"auto"` | Engine selection: `"auto"` (native JSON booster with fallback), `"native_json"`, or `"joblib"`. |
 
 ---
 
@@ -108,7 +107,7 @@ The tool returns a comprehensive JSON object:
     "upper_bound_lakhs": 88.21,
     "formatted_lower_bound": "₹61.73 Lakhs",
     "formatted_upper_bound": "₹88.21 Lakhs",
-    "note": "Empirical error margin based on held-out test MAE for this property price tier, not a Gaussian confidence interval."
+    "note": "Empirical error margin based on held-out test MAE for this property price tier, representing historical dispersion rather than a guaranteed or calibrated confidence interval."
   },
   "inputs_normalized": {
     "total_sqft": 1420.0,
@@ -122,7 +121,7 @@ The tool returns a comprehensive JSON object:
   },
   "model_provenance": {
     "algorithm": "XGBoost Regressor (300 trees, depth 6, log1p target transformation)",
-    "engine_used": "Native XGBoost JSON Booster (Approach B)",
+    "engine_used": "Native XGBoost JSON Booster (Production Standalone Engine)",
     "test_r2": 0.7667,
     "test_mae_lakhs": 25.13,
     "test_rmse_lakhs": 59.09,
@@ -135,7 +134,7 @@ The tool returns a comprehensive JSON object:
     "Unobserved physical attributes (builder brand reputation, floor elevation, vastu, construction age, clubhouse amenities) are uncaptured.",
     "For luxury properties (> ₹2.00 Cr), empirical residual standard deviation widens to ±₹151 Lakhs."
   ],
-  "explanation": "Valuation estimated at ₹74.97 Lakhs (₹5,280/sq.ft.) for a 2 BHK (1,420 sq.ft.) property in Hoodi (Super built-up  Area). Placed in the 'Mid-Market (₹50 - ₹100 Lakhs)' segment with an empirical error margin of ±₹13.24 Lakhs. Directly recognized in 234 model localities."
+  "explanation": "Valuation estimated at ₹74.97 Lakhs (₹5,280/sq.ft.) for a 2 BHK (1,420 sq.ft.) property in Hoodi (Super built-up  Area). Placed in the 'Mid-Market (₹50 - ₹100 Lakhs)' segment with an empirical historical MAE of ±₹13.24 Lakhs. Directly recognized in 234 model localities."
 }
 ```
 
@@ -144,6 +143,7 @@ The tool returns a comprehensive JSON object:
 ## Model Provenance & Verification
 
 - **Algorithm:** XGBoost Regressor ($300$ estimators, learning rate $0.05$, max depth $6$, log-target transformation $\log(1 + y)$).
+- **Serialization:** Native XGBoost JSON (`estateiq_booster.json`) paired with structured metadata (`preprocessing_metadata.json`). Zero pickle dependency.
 - **Training Corpus:** $9,001$ verified historical Bengaluru residential listings.
 - **Held-Out Test Set:** $2,251$ listings strictly sequestered from training.
 - **Test Performance:** $R^2 = 0.7667$, $\text{MAE} = ₹25.13\text{ Lakhs}$, $\text{RMSE} = ₹59.09\text{ Lakhs}$.
@@ -155,5 +155,6 @@ The tool returns a comprehensive JSON object:
 
 1. **Historical Listings vs. Registered Deeds:** The training dataset represents historical seller asking prices / online listings (~2016–2018). It does not reflect final registered sale deeds from Karnataka's Kaveri portal, which typically settle 5% to 15% below initial listing prices.
 2. **Not a Certified Appraisal:** This tool provides automated statistical guidance. It is not a licensed property appraisal for mortgage underwriting or legal proceedings.
-3. **Unobserved Variables:** Factors such as builder reputation tier (Grade A vs unbranded), floor rise, interior quality, corner/Vastu orientation, and complex amenities are not captured in tabular inputs.
-4. **Locality Generalization:** For unobserved localities not in the 234 recognized training clusters, the model safely anchors valuation on metropolitan baseline physical dimensions.
+3. **Empirical Dispersion vs. Guaranteed Interval:** Stratified error bounds reflect empirical Mean Absolute Error (MAE) from historical test data. Under normal or Laplace distributions, $\pm 1\text{ MAE}$ captures roughly 57% to 63% of outcomes. They are not 95% confidence intervals or guaranteed ranges.
+4. **Unobserved Variables:** Factors such as builder reputation tier (Grade A vs unbranded), floor rise, interior quality, corner/Vastu orientation, and complex amenities are not captured in tabular inputs.
+5. **Locality Generalization:** For unobserved localities not in the 234 recognized training clusters, the model safely anchors valuation on metropolitan baseline physical dimensions.
