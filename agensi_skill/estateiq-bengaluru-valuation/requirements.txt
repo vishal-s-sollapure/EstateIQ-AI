@@ -1,9 +1,7 @@
-# EstateIQ AI — Agensi Valuation Skill Minimal Dependencies
-# Pinned versions matching validated EstateIQ production environment (Python 3.12.10)
+# EstateIQ AI — Agensi Valuation Skill Production Runtime Dependencies
+# Pinned minimal versions for Native XGBoost JSON inference
+# Compatible with Python 3.10, 3.11, and 3.12 (Windows, Linux, macOS)
 
 numpy==1.26.4
-pandas==2.2.2
 scipy==1.13.1
 xgboost==1.7.6
-joblib==1.4.2
-scikit-learn==1.4.2

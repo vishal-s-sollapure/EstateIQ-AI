@@ -1,8 +1,7 @@
 """
 EstateIQ AI — Comprehensive Automated Test Suite for Agensi Standalone Valuation Engine.
-Uses Python standard library unittest for zero third-party test runner dependencies.
-Validates input boundaries, missing data imputation, unseen locality handling,
-and exact parity between Native JSON booster and Scikit-Learn joblib pipeline.
+Uses Python standard library unittest with minimal production dependencies (numpy, scipy, xgboost).
+Zero dependencies on Scikit-Learn or Joblib.
 """
 
 import json
@@ -53,13 +52,13 @@ class TestValuationEngineSanity(unittest.TestCase):
             area_type="Super built-up  Area",
         )
         self.assertEqual(res["status"], "success")
-        self.assertGreaterEqual(res["predicted_price_lakhs"], 100.0)
+        self.assertAlmostEqual(res["predicted_price_lakhs"], 118.21, delta=0.05)
         self.assertIn("Cr", res["formatted_price"])
         self.assertEqual(res["market_tier"], "Upper-Mid (₹100 - ₹200 Lakhs)")
         self.assertEqual(res["residual_scale_mae_lakhs"], 30.75)
 
     def test_small_budget_apartment(self):
-        """Validates small 450 sqft 1 BHK apartment."""
+        """Validates small 450 sqft 1 BHK apartment in Electronic City."""
         res = estimate_bengaluru_property_value(
             total_sqft=450.0,
             bhk=1,
@@ -204,55 +203,10 @@ class TestInputValidationRejections(unittest.TestCase):
             bhk=2,
             bath=2.0,
             location="Whitefield",
-            area_type="Agricultural Land",
+            area_type="Industrial Zone",
         )
         self.assertEqual(res["status"], "error")
         self.assertIn("area_type", res["message"])
-
-
-class TestModelParityApproachA_vs_ApproachB(unittest.TestCase):
-    """
-    Verifies that Approach A (Joblib Pipeline) and Approach B (Native JSON Booster)
-    yield identical predictions down to floating point precision across diverse properties.
-    """
-
-    def test_multiple_properties_engine_parity(self):
-        test_cases = [
-            {"total_sqft": 1420.0, "bhk": 2, "bath": 2.0, "balcony": 2.0, "location": "Hoodi", "area_type": "Super built-up  Area"},
-            {"total_sqft": 1850.0, "bhk": 3, "bath": 3.0, "balcony": 2.0, "location": "Whitefield", "area_type": "Super built-up  Area"},
-            {"total_sqft": 3200.0, "bhk": 4, "bath": 4.0, "balcony": 3.0, "location": "Indira Nagar", "area_type": "Built-up  Area"},
-            {"total_sqft": 1050.0, "bhk": 2, "bath": 2.0, "balcony": 1.0, "location": "Electronic City", "area_type": "Super built-up  Area"},
-            {"total_sqft": 500.0, "bhk": 1, "bath": 1.0, "balcony": 0.0, "location": "other", "area_type": "Carpet  Area"},
-            {"total_sqft": 1200.0, "bhk": 2, "bath": 2.0, "balcony": None, "location": "Mars Colony", "area_type": "Super built-up  Area"},
-        ]
-        for tc in test_cases:
-            with self.subTest(location=tc["location"], sqft=tc["total_sqft"]):
-                res_native = estimate_bengaluru_property_value(
-                    total_sqft=tc["total_sqft"],
-                    bhk=tc["bhk"],
-                    bath=tc["bath"],
-                    balcony=tc["balcony"],
-                    location=tc["location"],
-                    area_type=tc["area_type"],
-                    engine="native_json",
-                )
-                res_joblib = estimate_bengaluru_property_value(
-                    total_sqft=tc["total_sqft"],
-                    bhk=tc["bhk"],
-                    bath=tc["bath"],
-                    balcony=tc["balcony"],
-                    location=tc["location"],
-                    area_type=tc["area_type"],
-                    engine="joblib",
-                )
-                self.assertEqual(res_native["status"], "success")
-                self.assertEqual(res_joblib["status"], "success")
-                diff = abs(res_native["predicted_price_lakhs"] - res_joblib["predicted_price_lakhs"])
-                self.assertLessEqual(
-                    diff,
-                    0.02,
-                    f"Discrepancy: Native={res_native['predicted_price_lakhs']} vs Joblib={res_joblib['predicted_price_lakhs']} (diff={diff})"
-                )
 
 
 class TestCLIExecution(unittest.TestCase):

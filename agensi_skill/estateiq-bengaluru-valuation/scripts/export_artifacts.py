@@ -47,11 +47,6 @@ def export():
     pipeline = joblib.load(source_model_path)
     print("Loaded model successfully.", flush=True)
     
-    # Copy joblib model into skill models directory for Approach A
-    target_joblib_path = target_models_dir / "estateiq_advanced_model.joblib"
-    shutil.copy2(source_model_path, target_joblib_path)
-    print(f"Copied joblib model to {target_joblib_path} ({target_joblib_path.stat().st_size} bytes)", flush=True)
-    
     base_pipe = pipeline.regressor_
     preprocessor = base_pipe.named_steps["preprocessor"]
     xgb_regressor = base_pipe.named_steps["regressor"]
