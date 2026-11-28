@@ -23,8 +23,7 @@ agensi_skill/estateiq-bengaluru-valuation/
 ├── LICENSE                           # Open source MIT license terms
 ├── requirements.txt                  # Minimal production dependencies (numpy, scipy, xgboost)
 ├── scripts/
-│   ├── estimate_property_value.py    # Main production valuation CLI & Python interface
-│   └── export_artifacts.py           # Developer artifact extraction utility
+│   └── estimate_property_value.py    # Main production valuation CLI & Python interface
 ├── models/
 │   ├── estateiq_booster.json         # Native XGBoost JSON booster (zero-pickle, ~833 KB)
 │   └── preprocessing_metadata.json   # Learned medians, feature order, 234 OHE categories (~14 KB)
