@@ -1,6 +1,7 @@
 """
-Independent Parity Evaluation Runner: Scikit-Learn Joblib vs Native XGBoost JSON.
-Runs an expanded suite of 38 diverse test cases.
+Independent Regression Parity Runner for Phase 1.2 Cleanup.
+Compares the cleaned, pure-native estimate_property_value.py
+against the original root project's reference pipeline (models/estateiq_advanced_model.joblib).
 """
 
 import sys
@@ -8,13 +9,21 @@ import types
 from pathlib import Path
 from unittest.mock import MagicMock
 
-# Dynamic mock guards for Joblib Scikit-Learn unpickling
+# Dynamic mock guards solely for loading the offline reference joblib in this test harness
 for m in ['scipy.interpolate._rgi', 'scipy.interpolate._rgi_cython', 'sklearn.svm._liblinear', 'sklearn.svm._base']:
     sys.modules[m] = MagicMock()
 
+import joblib
+import pandas as pd
 import numpy as np
 
-# Add scripts directory
+# Load original reference pipeline from project root
+ROOT_DIR = Path(__file__).resolve().parent.parent.parent.parent
+ORIGINAL_MODEL_PATH = ROOT_DIR / "models" / "estateiq_advanced_model.joblib"
+print(f"Loading reference model from {ORIGINAL_MODEL_PATH}...")
+ref_pipeline = joblib.load(ORIGINAL_MODEL_PATH)
+
+# Add cleaned skill scripts directory
 SKILL_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(SKILL_ROOT / "scripts"))
 
@@ -81,47 +90,47 @@ test_cases = [
 diffs = []
 records = []
 
-print(f"Running parity comparison across {len(test_cases)} diverse test cases...\n")
-header = f"| {'#':2} | {'Test Case Name':32} | {'Joblib (A)':10} | {'Native (B)':10} | {'Abs Diff':10} | {'Status':6} |"
+print(f"Running regression parity comparison across {len(test_cases)} diverse test cases...\n")
+header = f"| {'#':2} | {'Test Case Name':32} | {'Ref Pipeline':12} | {'Clean Native':12} | {'Abs Diff':10} | {'Status':6} |"
 print(header)
-print("|----|----------------------------------|------------|------------|------------|--------|")
+print("|----|----------------------------------|--------------|--------------|------------|--------|")
 
 for idx, tc in enumerate(test_cases, 1):
-    res_b = estimate_bengaluru_property_value(
+    # Reference pipeline prediction
+    df_ref = pd.DataFrame([{
+        'total_sqft': tc['sqft'],
+        'bhk': tc['bhk'],
+        'bath': tc['bath'],
+        'balcony': 2.0 if tc['balcony'] is None else tc['balcony'],
+        'location': tc['location'],
+        'area_type': tc['area_type'],
+    }])
+    ref_pred_lakhs = round(float(ref_pipeline.predict(df_ref)[0]), 2)
+
+    # Clean native prediction from estimate_property_value.py
+    res_clean = estimate_bengaluru_property_value(
         total_sqft=tc['sqft'],
         bhk=tc['bhk'],
         bath=tc['bath'],
         balcony=tc['balcony'],
         location=tc['location'],
         area_type=tc['area_type'],
-        engine='native_json'
-    )
-    res_a = estimate_bengaluru_property_value(
-        total_sqft=tc['sqft'],
-        bhk=tc['bhk'],
-        bath=tc['bath'],
-        balcony=tc['balcony'],
-        location=tc['location'],
-        area_type=tc['area_type'],
-        engine='joblib'
     )
 
-    pred_a = res_a['predicted_price_lakhs']
-    pred_b = res_b['predicted_price_lakhs']
-    diff = abs(pred_a - pred_b)
+    clean_pred_lakhs = res_clean['predicted_price_lakhs']
+    diff = abs(ref_pred_lakhs - clean_pred_lakhs)
     diffs.append(diff)
     status = 'PASS' if diff <= 0.02 else 'FAIL'
 
-    row = f"| {idx:2} | {tc['name']:32} | {pred_a:9.2f}L | {pred_b:9.2f}L | {diff:9.4f}L | {status:6} |"
+    row = f"| {idx:2} | {tc['name']:32} | {ref_pred_lakhs:11.2f}L | {clean_pred_lakhs:11.2f}L | {diff:9.4f}L | {status:6} |"
     print(row)
-    records.append((idx, tc['name'], pred_a, pred_b, diff, status))
+    records.append((idx, tc['name'], ref_pred_lakhs, clean_pred_lakhs, diff, status))
 
 print("\n" + "=" * 60)
-print(f"PARITY SUMMARY STATISTICS (Total Cases N = {len(diffs)}):")
+print(f"CLEANUP REGRESSION PARITY SUMMARY (N = {len(diffs)}):")
 print(f"  Maximum Absolute Difference: {max(diffs):.6f} Lakhs")
 print(f"  Mean Absolute Difference:    {np.mean(diffs):.6f} Lakhs")
 print(f"  Median Absolute Difference:  {np.median(diffs):.6f} Lakhs")
-print(f"  Declared Parity Tolerance:   <= 0.020000 Lakhs")
+print(f"  Tolerance (<= 0.02 Lakhs):   {all(d <= 0.02 for d in diffs)}")
 print(f"  Pass Count:                  {sum(1 for d in diffs if d <= 0.02)} / {len(diffs)}")
-print(f"  Tolerance Satisfied?         {all(d <= 0.02 for d in diffs)}")
 print("=" * 60)
