@@ -38,7 +38,7 @@
 
 An agent-native real estate intelligence skill that provides high-speed, offline property valuations across 234 micro-markets in Bengaluru (Bangalore), India.
 
-Trained on 13,320 historical residential listings and powered by an optimized, zero-pickle XGBoost JSON gradient boosted decision tree (300 estimators, max depth 6), this skill enables AI coding assistants (Claude Code, Cursor, Codex) to reliably estimate property prices, benchmark locality price-per-square-foot rates, and provide empirical confidence ranges without making external API calls.
+Trained on 9,001 cleaned historical residential listings (derived from a 13,320-row corpus, with 2,251 held-out test listings) and powered by an optimized, zero-pickle XGBoost JSON gradient boosted decision tree (300 estimators, max depth 6), this skill enables AI coding assistants (Claude Code, Cursor, Codex) to reliably estimate property prices, benchmark locality price-per-square-foot rates, and provide empirical confidence ranges without making external API calls.
 
 ### Key Capabilities
 - **234 Recognized Bengaluru Micro-Markets:** Covers all major IT corridors and residential hubs (Whitefield, Indiranagar, Electronic City, HSR Layout, Hoodi, Koramangala, Marathahalli, etc.).
@@ -49,8 +49,8 @@ Trained on 13,320 historical residential listings and powered by an optimized, z
 
 ### Supported Parameters
 - `sqft` (float, required): Total built-up area in square feet (100 to 50,000).
-- `bhk` (int, required): Number of bedrooms / BHK (1 to 16).
-- `bath` (float, required): Number of bathrooms (1 to 16).
+- `bhk` (int, required): Number of bedrooms / BHK (1 to 20).
+- `bath` (float, required): Number of bathrooms (1 to 20).
 - `location` (string, required): Bengaluru locality name (e.g., 'Whitefield', 'Hoodi', 'Electronic City').
 - `balcony` (float, optional): Number of balconies (defaults to training median 2.0).
 - `area_type` (string, optional): Property area type (defaults to 'Super built-up  Area').
