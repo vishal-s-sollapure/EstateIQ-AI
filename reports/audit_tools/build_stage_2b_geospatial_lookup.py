@@ -55,11 +55,21 @@ def find_nearest(
     if pd.isna(lat) or pd.isna(lon) or df.empty:
         return None
 
-    loc_pt = (float(lat), float(lon))
+    loc_lat = float(lat)
+    loc_lon = float(lon)
+    loc_pt = (loc_lat, loc_lon)
+
+    # Pre-filter top 15 closest candidates by degree-squared distance before exact WGS84 geodesic
+    dlat = df["latitude"].to_numpy(dtype=float) - loc_lat
+    dlon = df["longitude"].to_numpy(dtype=float) - loc_lon
+    approx_sq = dlat * dlat + dlon * dlon
+    candidate_idx = approx_sq.argsort()[:15]
+
     best_dist = float("inf")
     best_row = None
 
-    for _, r in df.iterrows():
+    for idx in candidate_idx:
+        r = df.iloc[int(idx)]
         d = geodesic(loc_pt, (float(r["latitude"]), float(r["longitude"]))).km
         if d < best_dist:
             best_dist = d
