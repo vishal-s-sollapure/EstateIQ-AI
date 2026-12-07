@@ -45,7 +45,11 @@ The model operates on a strictly validated 6-feature physical contract (`total_s
 2. **Floor Elevation & Vastu:** High-rise penthouses or corner units with east/north-facing Vastu orientation frequently command floor-rise charges (₹25–₹50/sq.ft. per floor).
 3. **Construction Age & Condition:** The dataset lacks building construction year; aged properties are valued identically to newly delivered units of matching dimensions.
 4. **Amenities & Clubhouse:** Swimming pools, EV charging stations, sports complexes, and private gardens are unrecorded.
-5. **Distance to Transit/Metro:** While the full EstateIQ Streamlit application incorporates OpenStreetMap geospatial metrics, the standalone tabular engine relies purely on locality micro-market clustering.
+5. **Distance to Transit/Metro & Geospatial Enrichment (Phase 2C):** The standalone engine's **predicted price** relies strictly on the 6-feature tabular model (`R² = 0.7667`), while the optional `geospatial_context` output object provides offline OpenStreetMap (ODbL 1.0) proximity context from `references/locality_geospatial_context.json`. Users should observe four geospatial constraints:
+   - **Historical OSM Snapshots & Unverified Status:** POIs reflect historical OSM extraction snapshots. Metro entries labeled `'Unknown / Unverified in OSM'` indicate OSM-listed facilities rather than independently verified operating schedules; `'Under Construction / Planned'` separates `(u/c)` / `(Proposed)` nodes from established stations.
+   - **Neighborhood Centroid Precision (`~1–3 km`):** Coordinates reflect approximate locality centroids in OSM Nominatim, **not** street-level property coordinates.
+   - **Geodesic Displacement vs. Travel Time:** Distances are WGS84 ellipsoid geodesic lines, **not** verified road navigation distances or commute durations.
+   - **Coverage Gaps (`211 / 234` Geocoded):** `21` unresolved localities, `1` aggregate category (`'other'`), and `1` out-of-bounds locality (`'Kanakapura'`) intentionally return `is_geocoded: false` with `null` coordinates/distances rather than fabricated values.
 
 ---
 

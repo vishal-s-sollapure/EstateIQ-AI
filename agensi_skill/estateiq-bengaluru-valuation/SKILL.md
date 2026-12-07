@@ -134,6 +134,47 @@ The tool returns a comprehensive JSON object:
     "Unobserved physical attributes (builder brand reputation, floor elevation, vastu, construction age, clubhouse amenities) are uncaptured.",
     "For luxury properties (> ₹2.00 Cr), empirical residual standard deviation widens to ±₹151 Lakhs."
   ],
+  "geospatial_context": {
+    "locality": "Hoodi",
+    "clean_locality": "Hoodi",
+    "geocoding_status": "SUCCESS",
+    "is_geocoded": true,
+    "coordinates": {"latitude": 12.99592, "longitude": 77.71928},
+    "shared_centroid_with": [],
+    "nearest_metro": {
+      "name": "Hoodi",
+      "distance_km": 1.1,
+      "osm_id": 2643922981,
+      "station_type": "subway",
+      "status": "Unknown / Unverified in OSM"
+    },
+    "nearest_established_metro": {
+      "name": "Hoodi",
+      "distance_km": 1.1,
+      "osm_id": 2643922981,
+      "station_type": "subway",
+      "status": "Unknown / Unverified in OSM"
+    },
+    "nearest_under_construction_metro": null,
+    "nearest_tech_park": {
+      "name": "ITPL Main Road",
+      "distance_km": 0.78,
+      "osm_id": 1002994429
+    },
+    "nearest_hospital": {
+      "name": "Kids Health Link",
+      "distance_km": 1.06,
+      "osm_id": 7572131920,
+      "healthcare_type": "hospital"
+    },
+    "data_coverage_and_limitations": {
+      "source_attribution": "OpenStreetMap Nominatim & Overpass API (ODbL 1.0); EstateIQ Phase 6.2 & Phase 2B cleaned extract",
+      "geodesic_method": "WGS84 Ellipsoid (geopy.distance.geodesic)",
+      "spatial_precision_note": "Neighborhood-level locality-centroid to POI geodesic displacement (~1-3 km spatial uncertainty); NOT property-doorstep walking distance or road-network travel time.",
+      "coverage_note": "211 of 234 model localities geocoded in OSM Nominatim; 21 unresolved localities, 1 aggregate ('other'), and 1 out-of-bounds ('Kanakapura') omit coordinates and distances.",
+      "poi_verification_note": "POIs and metro statuses reflect OpenStreetMap snapshots; 'Unknown / Unverified in OSM' denotes OSM-listed stations not independently verified against current operating schedules, while 'Under Construction / Planned' marks (u/c) or (Proposed) stations."
+    }
+  },
   "explanation": "Valuation estimated at ₹74.97 Lakhs (₹5,280/sq.ft.) for a 2 BHK (1,420 sq.ft.) property in Hoodi (Super built-up  Area). Placed in the 'Mid-Market (₹50 - ₹100 Lakhs)' segment with an empirical historical MAE of ±₹13.24 Lakhs. Directly recognized in 234 model localities."
 }
 ```
@@ -158,3 +199,8 @@ The tool returns a comprehensive JSON object:
 3. **Empirical Dispersion vs. Guaranteed Interval:** Stratified error bounds reflect empirical Mean Absolute Error (MAE) from historical test data. Under normal or Laplace distributions, $\pm 1\text{ MAE}$ captures roughly 57% to 63% of outcomes. They are not 95% confidence intervals or guaranteed ranges.
 4. **Unobserved Variables:** Factors such as builder reputation tier (Grade A vs unbranded), floor rise, interior quality, corner/Vastu orientation, and complex amenities are not captured in tabular inputs.
 5. **Locality Generalization:** For unobserved localities not in the 234 recognized training clusters, the model safely anchors valuation on metropolitan baseline physical dimensions.
+6. **Geospatial Attribution, Coverage & Spatial Precision (Phase 2C):**
+   - **OSM / ODbL 1.0 Attribution:** Offline proximity context (`geospatial_context`) is derived from `references/locality_geospatial_context.json` using OpenStreetMap Nominatim and Overpass API data under the Open Database License (**ODbL 1.0**), reflecting historical OSM extraction snapshots rather than live feeds.
+   - **Centroid Spatial Precision (`~1–3 km`):** Coordinates represent neighborhood-level OSM locality centroids, **not** street addresses. Reported distances are straight-line WGS84 ellipsoid geodesic displacements, **not** verified road navigation distances or commute travel times.
+   - **Coverage Gaps:** Exactly **211 of 234** localities are geocoded. **21** unresolved localities, **1** aggregate cluster (`'other'`), and **1** out-of-bounds locality (`'Kanakapura'`) return `is_geocoded: false` with `null` coordinates/distances — synthetic coordinates are never fabricated.
+   - **OSM Facility Status:** Metro stations labeled `'Unknown / Unverified in OSM'` are OSM-listed facilities and **not** independently verified against live BMRCL schedules; `'Under Construction / Planned'` separates `(u/c)` / `(Proposed)` stations from established stations (`nearest_established_metro` vs. `nearest_under_construction_metro`). Proximity context is purely informational enrichment and does **not** alter the trained XGBoost prediction.

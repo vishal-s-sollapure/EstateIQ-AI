@@ -23,15 +23,19 @@ agensi_skill/estateiq-bengaluru-valuation/
 ├── LICENSE                           # Open source MIT license terms
 ├── requirements.txt                  # Minimal production dependencies (numpy, scipy, xgboost)
 ├── scripts/
-│   └── estimate_property_value.py    # Main production valuation CLI & Python interface
+│   ├── estimate_property_value.py    # Main production valuation CLI & Python interface (with geospatial enrichment)
+│   └── locality_intelligence.py      # Pure-stdlib offline locality proximity lookup (Phase 2B)
 ├── models/
 │   ├── estateiq_booster.json         # Native XGBoost JSON booster (zero-pickle, ~833 KB)
 │   └── preprocessing_metadata.json   # Learned medians, feature order, 234 OHE categories (~14 KB)
 ├── references/
 │   ├── localities.json               # 234 recognized Bengaluru localities & area types
-│   └── data_limitations.md           # Dataset provenance & residual error documentation
+│   ├── locality_geospatial_context.json # Cleaned offline OSM proximity lookup for 234 localities (ODbL 1.0)
+│   └── data_limitations.md           # Dataset provenance, geospatial caveats & residual error documentation
 └── tests/
-    └── test_standalone_inference.py  # Automated regression verification suite
+    ├── test_standalone_inference.py  # Automated Phase 1.0 regression verification suite (15 tests)
+    ├── test_locality_intelligence.py # Offline geospatial lookup unit suite (11 tests)
+    └── test_geospatial_integration.py # Phase 2C valuation invariance & enrichment integration suite
 ```
 
 ---
@@ -103,14 +107,13 @@ print(result["formatted_price"])  # Output: ₹74.97 Lakhs
 The test suite requires no external test runners and executes using Python's standard `unittest` framework:
 
 ```bash
-python tests/test_standalone_inference.py
+python -m unittest discover -s tests -p "test_*.py" -v
 ```
 
 ### Verified Test Coverage:
-- **Sanity Checks (4):** Canonical Hoodi 2BHK (₹74.97L), Whitefield 3BHK (₹1.18 Cr), Electronic City Budget 1BHK, Indira Nagar Luxury Villa.
-- **Robustness (3):** Unseen locality graceful handling ("Mars Colony"), missing balcony median imputation (2.0), single vs double space area type normalization.
-- **Input Rejections (6):** Out-of-bounds area (< 100 or > 50,000 sq.ft.), non-positive BHK, non-positive bathrooms, empty locality string, invalid area classification.
-- **CLI Invocations (2):** Flag-based execution and JSON-based execution.
+- **Sanity Checks & Invariance:** Canonical Hoodi 2BHK (₹74.97L), Whitefield 3BHK (₹1.18 Cr), Electronic City Budget 1BHK & 2BHK (₹47.28L), Indira Nagar Luxury Villa — numerically unchanged after Phase 2C geospatial enrichment.
+- **Geospatial Enrichment & Safety:** Offline `geospatial_context` lookup (`211/234` geocoded, `21` unresolved, `other`, `Kanakapura`, unseen `"Mars Colony"`, `"Marathahalli"` `(u/c)` vs. established Metro separation, missing/malformed JSON graceful diagnostics).
+- **Robustness & Rejections:** Missing balcony median imputation (2.0), area type normalization, out-of-bounds/invalid input rejections, CLI flag and JSON invocations.
 
 ---
 
@@ -121,3 +124,4 @@ python tests/test_standalone_inference.py
 - **Corpus:** 9,001 historical Bengaluru property listings (~2016–2018).
 - **Disclaimer:** Automated statistical valuation only; does not replace on-site physical appraisal or legal verification of Karnataka RERA documents.
 - **Residual MAE Estimates:** Reported error intervals represent empirical historical MAE from test evaluations, reflecting empirical dispersion rather than calibrated 95% confidence intervals.
+- **Geospatial Enrichment (`geospatial_context`):** Offline OpenStreetMap (ODbL 1.0) neighborhood proximity enrichment (`nearest_established_metro`, `nearest_under_construction_metro`, `nearest_tech_park`, `nearest_hospital`) derived from historical OSM snapshots via `references/locality_geospatial_context.json` without changing model predictions. Covers `211 / 234` localities (`21` unresolved, `'other'`, and `'Kanakapura'` intentionally return `null` distances). Distances reflect `~1–3 km` centroid geodesic displacements rather than road travel times, and OSM-listed POIs are not independently verified as currently operating.

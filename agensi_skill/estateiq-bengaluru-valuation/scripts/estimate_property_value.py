@@ -17,6 +17,11 @@ import numpy as np
 import scipy.sparse as sp
 import xgboost as xgb
 
+try:
+    from locality_intelligence import get_locality_geospatial_context
+except ImportError:
+    from scripts.locality_intelligence import get_locality_geospatial_context
+
 # ---------------------------------------------------------------------------
 # Path & Configuration Setup (Dynamic relative path resolution)
 # ---------------------------------------------------------------------------
@@ -246,6 +251,61 @@ def predict_via_native_json(cleaned_inputs: Dict[str, Any]) -> float:
     return price_lakhs
 
 
+def build_geospatial_context(location: str) -> Dict[str, Any]:
+    """
+    Enriches valuation output with offline OSM locality proximity context.
+    Never modifies the predicted valuation and fails safely without fabricated distances.
+    """
+    geo = get_locality_geospatial_context(location)
+    nearest_metro = geo.get("nearest_metro")
+    nearest_established_metro = geo.get("nearest_established_metro")
+    nearest_uc_metro = (
+        nearest_metro
+        if isinstance(nearest_metro, dict) and nearest_metro.get("status") == "Under Construction / Planned"
+        else None
+    )
+
+    limitations = {
+        "source_attribution": geo.get(
+            "source_attribution",
+            "OpenStreetMap Nominatim & Overpass API (ODbL 1.0); EstateIQ Phase 6.2 & Phase 2B cleaned extract",
+        ),
+        "geodesic_method": geo.get("geodesic_method", "WGS84 Ellipsoid (geopy.distance.geodesic)"),
+        "spatial_precision_note": geo.get(
+            "spatial_precision_note",
+            "Neighborhood-level locality-centroid to POI geodesic displacement (~1-3 km spatial uncertainty); "
+            "NOT property-doorstep walking distance or road-network travel time.",
+        ),
+        "coverage_note": (
+            "211 of 234 model localities geocoded in OSM Nominatim; 21 unresolved localities, 1 aggregate ('other'), "
+            "and 1 out-of-bounds ('Kanakapura') omit coordinates and distances."
+        ),
+        "poi_verification_note": (
+            "POIs and metro statuses reflect OpenStreetMap snapshots; 'Unknown / Unverified in OSM' denotes "
+            "OSM-listed stations not independently verified against current operating schedules, while "
+            "'Under Construction / Planned' marks (u/c) or (Proposed) stations."
+        ),
+    }
+
+    context: Dict[str, Any] = {
+        "locality": geo.get("canonical_locality", geo.get("locality_input", location)),
+        "clean_locality": geo.get("clean_locality"),
+        "geocoding_status": geo.get("status"),
+        "is_geocoded": bool(geo.get("is_geocoded", False)),
+        "coordinates": geo.get("coordinates"),
+        "shared_centroid_with": geo.get("shared_centroid_with", []),
+        "nearest_metro": nearest_metro,
+        "nearest_established_metro": nearest_established_metro,
+        "nearest_under_construction_metro": nearest_uc_metro,
+        "nearest_tech_park": geo.get("nearest_tech_park"),
+        "nearest_hospital": geo.get("nearest_hospital"),
+        "data_coverage_and_limitations": limitations,
+    }
+    if "message" in geo:
+        context["message"] = geo["message"]
+    return context
+
+
 def estimate_bengaluru_property_value(
     total_sqft: float,
     bhk: int,
@@ -342,6 +402,8 @@ def estimate_bengaluru_property_value(
         f"of ±₹{residual_mae:.2f} Lakhs. {locality_status}."
     )
 
+    geospatial_context = build_geospatial_context(cleaned["location"])
+
     return {
         "status": "success",
         "predicted_price_lakhs": predicted_lakhs,
@@ -384,6 +446,7 @@ def estimate_bengaluru_property_value(
             "Unobserved physical attributes (builder brand reputation, floor elevation, vastu, construction age, clubhouse amenities) are uncaptured.",
             "For luxury properties (> ₹2.00 Cr), empirical residual standard deviation widens to ±₹151 Lakhs."
         ],
+        "geospatial_context": geospatial_context,
         "explanation": explanation
     }
 

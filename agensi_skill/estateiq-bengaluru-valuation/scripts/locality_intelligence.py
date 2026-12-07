@@ -27,65 +27,118 @@ def normalize_locality_key(name: str) -> str:
     return re.sub(r"\s+", " ", name.strip()).lower()
 
 
-def load_geospatial_context() -> Dict[str, Any]:
+def load_geospatial_context(json_path: Optional[Path] = None) -> Dict[str, Any]:
     """Loads and caches the offline locality geospatial context JSON."""
     global _CACHED_PAYLOAD, _CACHED_NORMALIZED_INDEX
-    if _CACHED_PAYLOAD is None:
-        if not GEOSPATIAL_JSON_PATH.exists():
-            raise FileNotFoundError(
-                f"Offline geospatial context JSON not found at {GEOSPATIAL_JSON_PATH}"
-            )
-        with open(GEOSPATIAL_JSON_PATH, "r", encoding="utf-8") as f:
-            data = json.load(f)
+    target_path = json_path or GEOSPATIAL_JSON_PATH
 
-        index: Dict[str, str] = {}
-        for canonical_name, entry in data.get("localities", {}).items():
-            index[normalize_locality_key(canonical_name)] = canonical_name
+    if json_path is None and _CACHED_PAYLOAD is not None:
+        return _CACHED_PAYLOAD
+
+    if not target_path.exists():
+        raise FileNotFoundError(
+            f"Offline geospatial context JSON not found at {target_path}"
+        )
+    with open(target_path, "r", encoding="utf-8") as f:
+        data = json.load(f)
+
+    if not isinstance(data, dict) or not isinstance(data.get("localities"), dict):
+        raise ValueError(
+            f"Malformed geospatial context JSON at {target_path}: missing 'localities' mapping."
+        )
+
+    index: Dict[str, str] = {}
+    for canonical_name, entry in data["localities"].items():
+        index[normalize_locality_key(canonical_name)] = canonical_name
+        if isinstance(entry, dict):
             clean_name = entry.get("clean_locality")
             if clean_name:
                 index[normalize_locality_key(clean_name)] = canonical_name
 
+    if json_path is None:
         _CACHED_PAYLOAD = data
         _CACHED_NORMALIZED_INDEX = index
 
-    return _CACHED_PAYLOAD
+    return data
 
 
-def get_locality_geospatial_context(location: Optional[str]) -> Dict[str, Any]:
+def _build_unavailable_context(
+    status: str,
+    location: Optional[str],
+    message: str,
+) -> Dict[str, Any]:
+    return {
+        "status": status,
+        "is_geocoded": False,
+        "locality_known_in_model": False,
+        "locality_input": location.strip() if isinstance(location, str) else location,
+        "coordinates": None,
+        "nearest_metro": None,
+        "nearest_established_metro": None,
+        "nearest_tech_park": None,
+        "nearest_hospital": None,
+        "message": message,
+    }
+
+
+def get_locality_geospatial_context(
+    location: Optional[str],
+    json_path: Optional[Path] = None,
+) -> Dict[str, Any]:
     """
     Looks up cleaned offline geospatial context for a Bengaluru locality.
 
     Never fabricates coordinates for unresolved, aggregate, out-of-bounds,
-    or unseen localities.
+    unseen localities, or missing/malformed geospatial data files.
     """
     if location is None or not isinstance(location, str) or not location.strip():
-        return {
-            "status": "INVALID_INPUT",
-            "is_geocoded": False,
-            "locality_known_in_model": False,
-            "locality_input": location,
-            "message": "Location must be a non-empty string.",
-        }
+        return _build_unavailable_context(
+            status="INVALID_INPUT",
+            location=location,
+            message="Location must be a non-empty string.",
+        )
 
-    payload = load_geospatial_context()
-    assert _CACHED_NORMALIZED_INDEX is not None
+    try:
+        payload = load_geospatial_context(json_path=json_path)
+    except FileNotFoundError as exc:
+        return _build_unavailable_context(
+            status="DATA_UNAVAILABLE",
+            location=location,
+            message=f"Geospatial enrichment unavailable: {exc}",
+        )
+    except (json.JSONDecodeError, ValueError, OSError) as exc:
+        return _build_unavailable_context(
+            status="MALFORMED_DATA",
+            location=location,
+            message=f"Geospatial enrichment failed due to malformed or unreadable JSON: {exc}",
+        )
+
+    if json_path is None and _CACHED_NORMALIZED_INDEX is not None:
+        norm_index = _CACHED_NORMALIZED_INDEX
+    else:
+        norm_index = {}
+        for canonical_name, entry in payload["localities"].items():
+            norm_index[normalize_locality_key(canonical_name)] = canonical_name
+            if isinstance(entry, dict) and entry.get("clean_locality"):
+                norm_index[normalize_locality_key(entry["clean_locality"])] = canonical_name
 
     norm_key = normalize_locality_key(location)
-    canonical_name = _CACHED_NORMALIZED_INDEX.get(norm_key)
+    canonical_name = norm_index.get(norm_key)
     spatial_note = payload.get("spatial_precision_note", "")
     attribution = payload.get("source_attribution", "")
     geodesic_method = payload.get("geodesic_method", "")
 
     if canonical_name is None:
         return {
-            "status": "UNSEEN_LOCALITY",
-            "is_geocoded": False,
-            "locality_known_in_model": False,
-            "locality_input": location.strip(),
-            "message": (
-                f"Locality '{location.strip()}' is outside the 234 model locality categories; "
-                "no neighborhood centroid or proximity metrics are available."
+            **_build_unavailable_context(
+                status="UNSEEN_LOCALITY",
+                location=location,
+                message=(
+                    f"Locality '{location.strip()}' is outside the 234 model locality categories; "
+                    "no neighborhood centroid or proximity metrics are available."
+                ),
             ),
+            "geodesic_method": geodesic_method,
             "spatial_precision_note": spatial_note,
             "source_attribution": attribution,
         }
@@ -124,6 +177,10 @@ def get_locality_geospatial_context(location: Optional[str]) -> Dict[str, Any]:
             **base_meta,
             "is_geocoded": False,
             "coordinates": None,
+            "nearest_metro": None,
+            "nearest_established_metro": None,
+            "nearest_tech_park": None,
+            "nearest_hospital": None,
             "message": msg,
         }
 
