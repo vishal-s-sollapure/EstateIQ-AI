@@ -1,7 +1,7 @@
 # EstateIQ AI — Phase 2 Planning & Roadmap (`v1.x` / `v2.0.0-skill`)
 
-**Status:** **PLANNING INITIALIZED (Post-v1.0.0 Community Launch)**  
-**Commercial Baseline:** Option A — Free Community Edition (`v1.0.0-skill`, `$0.00`, MIT License)  
+**Status:** **STAGE 2A–2D COMPLETE (`v1.0.0` LIVE ON AGENSI); WORKSTREAMS 2–3 & STAGE 2E PLANNED**  
+**Commercial Baseline:** Option A — Free Community Edition (`v1.0.0-skill`, `$0.00`, MIT License — Live on Agensi.io)  
 **Scope Guardrail:** Preserve the validated `v1.0.0` 6-feature tabular engine untouched while researching and validating Phase 2 extensions in isolated branches.
 
 ---
@@ -80,13 +80,15 @@ Live transaction/registry data must **NOT** be integrated into either the standa
 
 ---
 
-## 5. Immediate Execution Sequence Checklist
+## 5. Execution Sequence & Status Tracker
 
-1. **[User / GitHub] Step 1 — Finalize GitHub Release (`v1.0.0-skill`):**
-   - Tag and push `v1.0.0-skill` using the release notes in [`reports/GITHUB_RELEASE_v1.0.0-skill.md`](file:///c:/Users/VISHAL/OneDrive/Desktop/EstateIQ-AI/reports/GITHUB_RELEASE_v1.0.0-skill.md) and attach `estateiq-bengaluru-valuation-v1.0.0.zip`.
-2. **[User / Browser] Step 2 — Complete Agensi Creator Hub Submission:**
-   - Submit `estateiq-bengaluru-valuation-v1.0.0.zip` at `https://www.agensi.io/sell` with Option A (`$0.00`, MIT) using [`reports/AGENSI_MARKETPLACE_LISTING_DOSSIER.md`](file:///c:/Users/VISHAL/OneDrive/Desktop/EstateIQ-AI/reports/AGENSI_MARKETPLACE_LISTING_DOSSIER.md).
-3. **[Post-Submission] Step 3 — Verify Publication:**
-   - Confirm listing acceptance, public visibility on Agensi.io, checksum consistency, and end-to-end installation/invocation inside Claude Code / Cursor / Codex.
-4. **[Development] Step 4 — Execute Phase 2 (Stage 2A First):**
-   - Begin with Stage 2A offline geospatial context lookup (lowest risk, zero new runtime dependencies, leverages already-verified Phase 6.2 OSM assets) and NHB/RBI HPI licensing audit.
+1. **[Complete] Step 1 — Finalize GitHub Release (`v1.0.0-skill`):**
+   - Live at `https://github.com/vishal-s-sollapure/EstateIQ-AI/releases/tag/v1.0.0-skill` with `estateiq-bengaluru-valuation-v1.0.0.zip` (`222,701 bytes`, SHA-256 `a932baf196fb03735f9bd4b457dd79e09b933ca7c4b069bbec8c44f5b311d50d`).
+2. **[Complete] Step 2 — Agensi Creator Hub Submission:**
+   - Submitted under Option A (`Free`, `$0.00`, MIT License).
+3. **[Verified Publicly] Step 3 — Agensi Publication Status:**
+   - Approved and live (`HTTP 200 OK`) at `https://www.agensi.io/skills/estateiq-bengaluru-property-valuation-engine` (`Free`, `v1.0.0`). External MCP agent install smoke-test inside an Agensi-connected client remains optional manual verification.
+4. **[Complete] Phase 2A–2D — Offline Geospatial Intelligence (Non-Retraining):**
+   - Stage 2A Audit (`reports/PHASE_2A_GEOSPATIAL_DATA_AUDIT.md`), Stage 2B Cleaned Lookup (`references/locality_geospatial_context.json`, `scripts/locality_intelligence.py`), Stage 2C Integration (`reports/AGENSI_SKILL_PHASE_2C_INTEGRATION.md`), and Stage 2D Benchmarking (`reports/AGENSI_SKILL_PHASE_2D_BENCHMARK_AND_DOCS.md`) all passed (`34 / 34` tests, `0.00%` valuation drift).
+5. **[Planned Next] Stage 2E & Workstream 2 Research:**
+   - Clean remaining OSM edge-case strings (e.g., `"UPAR Hotels Near Bagmane Tech Park - Indiranagar"`), resolve the 21 unresolved localities without synthetic coordinates, run 5-fold CV geospatial feature experiments, and audit NHB RESIDEX / RBI HPI temporal indexing before deciding on a `v1.1.0-skill` or `v2.0.0-skill` release.
