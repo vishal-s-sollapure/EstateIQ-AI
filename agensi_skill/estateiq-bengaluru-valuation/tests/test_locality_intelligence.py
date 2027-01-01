@@ -66,6 +66,31 @@ class TestLocalityIntelligence(unittest.TestCase):
             self.assertEqual(res["status"], "SUCCESS")
             self.assertNotIn("bird and rabbit", res["nearest_tech_park"]["name"].lower())
 
+    def test_non_it_false_positives_removed_across_all_localities(self):
+        payload = load_geospatial_context()
+        banned_terms = (
+            "bird and rabbit",
+            "upar hotels",
+            "aloft bengaluru",
+            "hilton",
+            "holiday inn",
+            "bmtc depot",
+            "car parking",
+            "public school",
+            "flyover",
+            "substation",
+            "residential block",
+            "bus v-500",
+            "mf-1g",
+        )
+        for loc, entry in payload["localities"].items():
+            if entry["geocoding_status"] == "SUCCESS":
+                tech_name = entry["nearest_tech_park"]["name"].lower()
+                for term in banned_terms:
+                    self.assertNotIn(term, tech_name, f"Noisy tech park matched for {loc}: {tech_name}")
+        res_ind = get_locality_geospatial_context("Indira Nagar")
+        self.assertEqual(res_ind["nearest_tech_park"]["name"], "Bagmane Tech Park")
+
     def test_subway_entrances_removed_from_metro_stations(self):
         for loc in ["Kanakpura Road", "Rajaji Nagar", "Indira Nagar", "Subramanyapura"]:
             res = get_locality_geospatial_context(loc)

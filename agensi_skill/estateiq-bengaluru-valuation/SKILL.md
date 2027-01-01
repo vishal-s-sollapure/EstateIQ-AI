@@ -1,7 +1,7 @@
 ---
 name: estateiq-bengaluru-valuation
-version: 1.0.0
-description: Institutional-grade residential property valuation engine for Bengaluru micro-markets powered by EstateIQ's validated native XGBoost model.
+version: 1.1.0
+description: Offline residential property valuation and neighborhood geospatial intelligence engine for Bengaluru micro-markets powered by EstateIQ's validated native XGBoost model and OpenStreetMap (ODbL 1.0) context.
 author: EstateIQ AI Team
 license: MIT
 compatibility: Python 3.10+ with numpy, scipy, xgboost
@@ -15,7 +15,7 @@ tags:
 
 # EstateIQ AI — Bengaluru Real Estate Valuation Skill
 
-Institutional-grade, self-contained residential property valuation engine for the Bengaluru metropolitan real estate market. Powered by EstateIQ AI's validated native XGBoost model with zero external server, API, or network requirements.
+Self-contained residential property valuation and offline neighborhood geospatial intelligence engine for the Bengaluru metropolitan real estate market. Powered by EstateIQ AI's validated native XGBoost model and cleaned OpenStreetMap (ODbL 1.0) proximity context with zero external server, API, or network requirements.
 
 ---
 
@@ -168,7 +168,7 @@ The tool returns a comprehensive JSON object:
       "healthcare_type": "hospital"
     },
     "data_coverage_and_limitations": {
-      "source_attribution": "OpenStreetMap Nominatim & Overpass API (ODbL 1.0); EstateIQ Phase 6.2 & Phase 2B cleaned extract",
+      "source_attribution": "OpenStreetMap Nominatim & Overpass API (ODbL 1.0); EstateIQ Phase 6.2 & Phase 2E cleaned extract",
       "geodesic_method": "WGS84 Ellipsoid (geopy.distance.geodesic)",
       "spatial_precision_note": "Neighborhood-level locality-centroid to POI geodesic displacement (~1-3 km spatial uncertainty); NOT property-doorstep walking distance or road-network travel time.",
       "coverage_note": "211 of 234 model localities geocoded in OSM Nominatim; 21 unresolved localities, 1 aggregate ('other'), and 1 out-of-bounds ('Kanakapura') omit coordinates and distances.",

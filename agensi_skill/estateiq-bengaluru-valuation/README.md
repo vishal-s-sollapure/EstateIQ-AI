@@ -4,7 +4,7 @@
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Engine: Native XGBoost JSON](https://img.shields.io/badge/Engine-Native_XGBoost_JSON-orange.svg)](models/estateiq_booster.json)
-[![Tests: 15/15 Passing](https://img.shields.io/badge/Tests-15%2F15_Passing-brightgreen.svg)](tests/test_standalone_inference.py)
+[![Tests: 35/35 Passing](https://img.shields.io/badge/Tests-35%2F35_Passing-brightgreen.svg)](tests/test_standalone_inference.py)
 
 ---
 

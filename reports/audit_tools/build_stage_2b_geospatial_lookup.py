@@ -26,7 +26,23 @@ SKILL_DIR = REPO_ROOT / "agensi_skill" / "estateiq-bengaluru-valuation"
 OUTPUT_JSON = SKILL_DIR / "references" / "locality_geospatial_context.json"
 METADATA_JSON = SKILL_DIR / "models" / "preprocessing_metadata.json"
 
-EXCLUDED_TECH_PARK_IDS = {663941136}  # Bird and Rabbit park (Cubbon Park attraction)
+EXCLUDED_TECH_PARK_IDS = {
+    663941136,    # Bird and Rabbit park (Cubbon Park recreational park)
+    13437492260,  # UPAR Hotels Near Bagmane Tech Park - Indiranagar (hotel)
+    347475248,    # Aloft Bengaluru Cessna Business Park (hotel)
+    782063731,    # Hilton Bengaluru Embassy Manyata Business Park (hotel)
+    782063732,    # Hilton Garden Inn Bengaluru Embassy Manyata Business Park (hotel)
+    1152481905,   # Holiday Inn Express Bengaluru Whitefield ITPL (hotel)
+    150212366,    # BMTC Depot 18 (ITPL) (bus depot)
+    231339924,    # Wipro SEZ Car Parking (parking lot)
+    1343502803,   # National Public School ITPL (school)
+    1363976036,   # Bagmane Tech Park Flyover (road flyover)
+    14439526,     # Bus V-500CA: ITPL => Banashankri TTMC (bus route)
+    14455658,     # Bus V-500CA: Banashankri TTMC => ITPL (bus route)
+    16177613,     # MF-1G: ITPL Metro Station => ITPL Metro Station (bus route)
+    19568379,     # ITPL Residential Block (apartments)
+    1060953964,   # Vikas Tech Park Substation (electrical substation)
+}
 EXCLUDED_HOSPITAL_IDS = {53849361, 10137293053}  # Government Veterinary Hospital, Apollo Pharmacy
 EXCLUDED_HOSPITAL_TYPES = {"dentist", "alternative"}
 
@@ -168,8 +184,8 @@ def main() -> None:
         localities_payload[loc] = entry
 
     output_obj = {
-        "schema_version": "2.0-stage2b",
-        "source_attribution": "OpenStreetMap Nominatim & Overpass API (ODbL 1.0); EstateIQ Phase 6.2 & Phase 2B cleaned extract",
+        "schema_version": "2.1-stage2e",
+        "source_attribution": "OpenStreetMap Nominatim & Overpass API (ODbL 1.0); EstateIQ Phase 6.2 & Phase 2E cleaned extract",
         "geodesic_method": "WGS84 Ellipsoid (geopy.distance.geodesic)",
         "spatial_precision_note": (
             "Neighborhood-level locality-centroid to POI geodesic displacement (~1-3 km spatial uncertainty); "
@@ -187,7 +203,7 @@ def main() -> None:
             "filters_applied": [
                 "Excluded 97 subway_entrance nodes from metro_stations.csv",
                 "Flagged Under Construction / Planned stations (including Nagawara (Proposed)) and added nearest_established_metro",
-                "Excluded Bird and Rabbit park (osm_id=663941136) from tech_parks.csv",
+                "Excluded 15 non-IT false positives (hotels, bus routes/depot, school, parking, apartments, flyover, substation, Bird and Rabbit park) from tech_parks.csv",
                 "Excluded veterinary (osm_id=53849361), pharmacy (osm_id=10137293053), dentist, and alternative entries from hospitals.csv",
             ],
         },
